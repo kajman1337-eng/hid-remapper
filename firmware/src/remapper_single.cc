@@ -16,15 +16,15 @@ static uint8_t uart_buf[SERIAL_MAX_PAYLOAD_SIZE + sizeof(device_connected_t)];
 static bool __no_inline_not_in_flash_func(manual_sof)(repeating_timer_t* rt) {
     pio_usb_host_frame();
     set_tick_pending();
-    start_of_frame_t sof;
-    serial_write_nonblocking((uint8_t*) &sof, sizeof(sof));
     return true;
 }
+
 
 static repeating_timer_t sof_timer;
 
 void extra_init() {
     serial_init();
+    sleep_ms(600);
     pio_usb_configuration_t pio_cfg = PIO_USB_DEFAULT_CONFIG;
     pio_cfg.pin_dp = PICO_DEFAULT_PIO_USB_DP_PIN;
     pio_cfg.skip_alarm_pool = true;
@@ -60,13 +60,18 @@ uint32_t get_gpio_valid_pins_mask() {
 static bool reports_received;
 
 void read_report(bool* new_report, bool* tick) {
-    *tick = get_and_clear_tick_pending();
-
+    bool is_tick = get_and_clear_tick_pending();
+    *tick = is_tick;
+    if (is_tick) {
+        start_of_frame_t frame_pkt;
+        serial_write_nonblocking((uint8_t*) &frame_pkt, sizeof(frame_pkt));
+    }
     reports_received = false;
     tuh_task();
     serial_read(nullptr);
     *new_report = reports_received;
 }
+
 
 void interval_override_updated() {
     pio_usb_host_set_interval_override(interval_override);
