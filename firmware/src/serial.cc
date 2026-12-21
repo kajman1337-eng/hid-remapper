@@ -22,8 +22,8 @@ void serial_init() {
     uart_set_translate_crlf(SERIAL_UART, false);
     gpio_set_function(SERIAL_TX_PIN, GPIO_FUNC_UART);
     gpio_set_function(SERIAL_RX_PIN, GPIO_FUNC_UART);
-    gpio_set_function(SERIAL_CTS_PIN, GPIO_FUNC_UART);
-    gpio_set_function(SERIAL_RTS_PIN, GPIO_FUNC_UART);
+    // gpio_set_function(SERIAL_CTS_PIN, GPIO_FUNC_UART);
+    // gpio_set_function(SERIAL_RTS_PIN, GPIO_FUNC_UART);
 }
 
 #define END 0300     /* indicates end of packet */
