@@ -6,11 +6,11 @@
 #define SERIAL_MAX_PAYLOAD_SIZE 512
 
 #ifndef SERIAL_TX_PIN
-#define SERIAL_TX_PIN 20
+#define SERIAL_TX_PIN 4
 #endif
 
 #ifndef SERIAL_RX_PIN
-#define SERIAL_RX_PIN 21
+#define SERIAL_RX_PIN 5
 #endif
 
 #ifndef SERIAL_CTS_PIN
