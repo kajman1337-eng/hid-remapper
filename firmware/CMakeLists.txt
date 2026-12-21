@@ -66,6 +66,7 @@ add_executable(remapper
     src/tick.cc
     src/activity_led.cc
     src/ps_auth.cc
+    src/serial.cc
     src/app_driver.cc
     src/xbox.cc
 )
