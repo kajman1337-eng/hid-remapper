@@ -8,7 +8,7 @@
 #include "serial.h"
 
 #define SERIAL_UART uart1
-#define SERIAL_BAUDRATE 4000000
+#define SERIAL_BAUDRATE 921600
 
 #define BUFFER_SIZE 512
 static char outgoing_buffer[BUFFER_SIZE];
@@ -18,7 +18,7 @@ static uint16_t buf_items = 0;
 
 void serial_init() {
     uart_init(SERIAL_UART, SERIAL_BAUDRATE);
-    uart_set_hw_flow(SERIAL_UART, true, true);
+    uart_set_hw_flow(SERIAL_UART, false, false);
     uart_set_translate_crlf(SERIAL_UART, false);
     gpio_set_function(SERIAL_TX_PIN, GPIO_FUNC_UART);
     gpio_set_function(SERIAL_RX_PIN, GPIO_FUNC_UART);
