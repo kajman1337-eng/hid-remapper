@@ -1,9 +1,9 @@
 #include <stdio.h>
-
+#include "dual.h"
 #include <tusb.h>
-
+#include "serial.h"
 #include "pio_usb.h"
-
+#include <cstring>
 #include "pico/platform.h"
 #include "pico/time.h"
 
@@ -12,7 +12,7 @@
 #include "out_report.h"
 #include "remapper.h"
 #include "tick.h"
-
+static uint8_t uart_buf[SERIAL_MAX_PAYLOAD_SIZE + sizeof(device_connected_t)];
 static bool __no_inline_not_in_flash_func(manual_sof)(repeating_timer_t* rt) {
     pio_usb_host_frame();
     set_tick_pending();
@@ -21,7 +21,8 @@ static bool __no_inline_not_in_flash_func(manual_sof)(repeating_timer_t* rt) {
 
 static repeating_timer_t sof_timer;
 
-void extra_init() {
+void extra_init() 
+serial_init(); {
     pio_usb_configuration_t pio_cfg = PIO_USB_DEFAULT_CONFIG;
     pio_cfg.pin_dp = PICO_DEFAULT_PIO_USB_DP_PIN;
     pio_cfg.skip_alarm_pool = true;
@@ -61,6 +62,7 @@ void read_report(bool* new_report, bool* tick) {
 
     reports_received = false;
     tuh_task();
+    serial_read(nullptr);
     *new_report = reports_received;
 }
 
@@ -88,6 +90,17 @@ void descriptor_received_callback(uint16_t vendor_id, uint16_t product_id, const
     parse_descriptor(vendor_id, product_id, report_descriptor, len, interface, itf_num);
 
     device_connected_callback(interface, vendor_id, product_id, hub_port);
+        auto* conn = (device_connected_t*) uart_buf;
+    conn->command = DualCommand::DEVICE_CONNECTED;
+    conn->vid = vendor_id;
+    conn->pid = product_id;
+    conn->dev_addr = (interface >> 8) & 0xFF;
+    conn->interface = interface & 0xFF;
+    conn->hub_port = hub_port;
+    conn->itf_num = itf_num;
+    memcpy(conn->report_descriptor, report_descriptor, len);
+    serial_write((uint8_t*) conn, len + sizeof(device_connected_t));
+
 }
 
 void tuh_hid_mount_cb(uint8_t dev_addr, uint8_t instance, uint8_t const* desc_report, uint16_t desc_len) {
@@ -110,6 +123,11 @@ void tuh_hid_mount_cb(uint8_t dev_addr, uint8_t instance, uint8_t const* desc_re
 
 void umount_callback(uint8_t dev_addr, uint8_t instance) {
     device_disconnected_callback(dev_addr);
+        device_disconnected_t disc;
+    disc.dev_addr = dev_addr;
+    disc.interface = instance;
+    serial_write((uint8_t*) &disc, sizeof(disc));
+
 }
 
 void tuh_hid_umount_cb(uint8_t dev_addr, uint8_t instance) {
@@ -120,6 +138,13 @@ void tuh_hid_umount_cb(uint8_t dev_addr, uint8_t instance) {
 void report_received_callback(uint8_t dev_addr, uint8_t instance, uint8_t const* report, uint16_t len) {
     if (len > 0) {
         handle_received_report(report, len, (uint16_t) (dev_addr << 8) | instance);
+                auto* rep = (report_received_t*) uart_buf;
+        rep->command = DualCommand::REPORT_RECEIVED;
+        rep->dev_addr = dev_addr;
+        rep->interface = instance;
+        memcpy(rep->report, report, len);
+        serial_write_nonblocking((uint8_t*) rep, len + sizeof(report_received_t));
+
 
         reports_received = true;
     }
