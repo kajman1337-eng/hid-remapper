@@ -21,8 +21,8 @@ static bool __no_inline_not_in_flash_func(manual_sof)(repeating_timer_t* rt) {
 
 static repeating_timer_t sof_timer;
 
-void extra_init() 
-serial_init(); {
+void extra_init() {
+    serial_init();
     pio_usb_configuration_t pio_cfg = PIO_USB_DEFAULT_CONFIG;
     pio_cfg.pin_dp = PICO_DEFAULT_PIO_USB_DP_PIN;
     pio_cfg.skip_alarm_pool = true;
