@@ -577,7 +577,7 @@ bool kb_mouse_should_cause_wakeup(uint8_t report_id, const uint8_t* buffer, uint
     return false;
 }
 
-static const uint8_t horipad_neutral[] = { 0x00, 0x00, 0x0F, 0x80, 0x80, 0x80, 0x80, 0x00 };
+static const uint8_t horipad_neutral[] = { 0x00, 0x00, 0x0F, 0x80, 0x80, 0x00, 0x00, 0x00 };
 
 void horipad_clear_report(uint8_t* report, uint8_t report_id, uint16_t len) {
     memcpy(report, horipad_neutral, sizeof(horipad_neutral));
@@ -608,8 +608,6 @@ int32_t horipad_default_value(uint32_t usage) {
             return 15;
         case 0x00010030:
         case 0x00010031:
-        case 0x00010032:
-        case 0x00010035:
             return 0x80;
         default:
             return 0;
