@@ -52,6 +52,7 @@ endif()
 add_executable(remapper
     src/main.cc
     src/our_gpio.cc
+    src/serial.cc
     src/remapper.cc
     src/remapper_single.cc
     src/crc.cc
