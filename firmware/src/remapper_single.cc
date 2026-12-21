@@ -16,6 +16,8 @@ static uint8_t uart_buf[SERIAL_MAX_PAYLOAD_SIZE + sizeof(device_connected_t)];
 static bool __no_inline_not_in_flash_func(manual_sof)(repeating_timer_t* rt) {
     pio_usb_host_frame();
     set_tick_pending();
+    start_of_frame_t sof;
+    serial_write_nonblocking((uint8_t*) &sof, sizeof(sof));
     return true;
 }
 
