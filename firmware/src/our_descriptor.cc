@@ -668,10 +668,10 @@ const our_descriptor_def_t our_descriptors[] = {
         .descriptor_length = sizeof(our_report_descriptor_horipad),
         .vid = 0x0F0D,
         .pid = 0x00C1,
-        .sanitize_report = zero_z_axis,
         .handle_received_report = do_handle_received_report,
         .clear_report = horipad_clear_report,
         .default_value = horipad_default_value,
+        .sanitize_report = zero_z_axis,
     },
     {
         .idx = 3,
