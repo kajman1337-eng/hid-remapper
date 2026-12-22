@@ -297,16 +297,10 @@ const uint8_t our_report_descriptor_horipad[] = {
     0x81, 0x01,        //   Input (Const,Array,Abs,No Wrap,Linear,Preferred State,No Null Position)
     0x26, 0xFF, 0x00,  //   Logical Maximum (255)
     0x46, 0xFF, 0x00,  //   Physical Maximum (255)
-    0x09, 0x30,        // Usage (X)
-    0x09, 0x31,        // Usage (Y)
-    0x75, 0x08,        // Report Size (8)
-    0x95, 0x02,        // Report Count (2)
-    0x81, 0x02,        // Input (Data,Var,Abs,No Wrap,Linear,Preferred State,No Null Position)
-    0x75, 0x08,        // Report Size (8)
-    0x95, 0x03,        // Report Count (3)
-    0x81, 0x01,        // Input (Const,Array,Abs,No Wrap,Linear,Preferred State,No Null Position)
-    0xC0,              // End Collection
-
+    0x09, 0x30, 0x09, 0x31, 0x09, 0x32, 0x09, 0x35,
+    0x75, 0x08, 0x95, 0x04, 0x81, 0x02,
+    0x75, 0x08, 0x95, 0x01, 0x81, 0x01,
+    0xC0,
 };
 
 uint8_t const our_report_descriptor_ps4[] = {
@@ -641,7 +635,12 @@ void stadia_sanitize_report(uint8_t report_id, uint8_t* buffer, uint16_t len) {
         buffer[6] = 1;
     }
 }
-
+void zero_z_axis(uint8_t id, uint8_t* buf, uint16_t len) {
+    if (len >= 7) {
+        buf[5] = 0;
+        buf[6] = 0;
+    }
+}
 const our_descriptor_def_t our_descriptors[] = {
     {
         .idx = 0,
@@ -669,6 +668,7 @@ const our_descriptor_def_t our_descriptors[] = {
         .descriptor_length = sizeof(our_report_descriptor_horipad),
         .vid = 0x0F0D,
         .pid = 0x00C1,
+        .sanitize_report = zero_z_axis,
         .handle_received_report = do_handle_received_report,
         .clear_report = horipad_clear_report,
         .default_value = horipad_default_value,
